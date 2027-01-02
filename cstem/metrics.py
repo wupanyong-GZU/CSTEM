@@ -19,7 +19,9 @@ class ForecastMetrics:
             error = pred[:, step, :] - y
             valid = y > 0
             mape = np.abs(error[valid] / (y[valid] + 0.001)).mean() if valid.any() else 0.0
-            metrics = [np.abs(error).mean(), np.sqrt(np.square(error).mean()), mape]
+            # Take the root within each batch and forecast step before weighting by B * N.
+            batch_rmse = np.sqrt(np.square(error).mean())
+            metrics = [np.abs(error).mean(), batch_rmse, mape]
             self.sums[step] += weight * np.asarray(metrics, dtype=np.float64)
         self.count += weight
 
